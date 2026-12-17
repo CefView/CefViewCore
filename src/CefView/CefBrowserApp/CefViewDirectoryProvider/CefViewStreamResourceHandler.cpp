@@ -142,7 +142,7 @@ Make416Response(CefRefPtr<CefResponse>& response, const int64_t& file_size)
 }
 
 std::string
-GetLastModifiedTime(const std::string& file_path)
+GetLastModifiedTime(const std::wstring& file_path)
 {
   using namespace std::chrono;
   using namespace std::filesystem;
@@ -203,7 +203,7 @@ CefViewStreamResourceHandler::GetResponseHeaders(CefRefPtr<CefResponse> response
 
   response->SetMimeType(mime_type_);
 
-  auto modified_time = GetLastModifiedTime(file_path_.ToString());
+  auto modified_time = GetLastModifiedTime(file_path_.ToWString());
   response->SetHeaderByName("Last-Modified", modified_time, true);
 
   RangeList range_list;
