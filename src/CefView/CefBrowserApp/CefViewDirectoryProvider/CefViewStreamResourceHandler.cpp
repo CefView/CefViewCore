@@ -141,8 +141,23 @@ Make416Response(CefRefPtr<CefResponse>& response, const int64_t& file_size)
   return file_size;
 }
 
+/// <summary>
+/// Constructs a filesystem path from a UTF-8 encoded string, without relying on
+/// the implicit conversion which uses the ANSI code page on Windows.
+/// </summary>
+std::filesystem::path
+PathFromUtf8(const std::string& utf8_path)
+{
+#if defined(__cpp_char8_t)
+  // std::filesystem::u8path is deprecated since C++20
+  return std::filesystem::path(std::u8string(utf8_path.begin(), utf8_path.end()));
+#else
+  return std::filesystem::u8path(utf8_path);
+#endif
+}
+
 std::string
-GetLastModifiedTime(const std::string& file_path)
+GetLastModifiedTime(const std::filesystem::path& file_path)
 {
   using namespace std::chrono;
   using namespace std::filesystem;
@@ -177,7 +192,7 @@ CefViewStreamResourceHandler::CefViewStreamResourceHandler( //
   };
 
   std::error_code ec;
-  file_size_ = std::filesystem::file_size(file_path_.ToWString(), ec);
+  file_size_ = std::filesystem::file_size(PathFromUtf8(file_path_.ToString()), ec);
 }
 
 bool
@@ -203,7 +218,7 @@ CefViewStreamResourceHandler::GetResponseHeaders(CefRefPtr<CefResponse> response
 
   response->SetMimeType(mime_type_);
 
-  auto modified_time = GetLastModifiedTime(file_path_.ToString());
+  auto modified_time = GetLastModifiedTime(PathFromUtf8(file_path_.ToString()));
   response->SetHeaderByName("Last-Modified", modified_time, true);
 
   RangeList range_list;
